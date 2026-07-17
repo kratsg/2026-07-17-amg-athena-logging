@@ -81,7 +81,8 @@
               </ul>
             </div>
           </div>
-          <p class="text-xl" style="margin-top: 8px;">I wrote a bridge that routes <strong>all C++ messages</strong> to the <code>"atlas"</code> logger: <code>logging.getLogger("atlas")</code></p>
+          <p class="text-xl" style="margin-top: 8px;">I wrote a bridge that routes <strong>all C++ messages</strong> to the <code>"atlas"</code> logger:</p>
+          <p class="text-center mono text-3xl" style="color: var(--primary-color); margin-top: 0;">logging.getLogger("atlas")</p>
         </div>
         <aside class="notes">
           This isn't a hypothetical gap, it's the literal state of things before this project: the
@@ -161,19 +162,11 @@
               </div>
             </div>
           </div>
-          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 16px;">
-            <div class="card">
-              <p class="card-tag">change it later, too</p>
-              <p>Set <code>ERROR</code> after import to silence warnings, <code>DEBUG</code> to see everything, or <code>5</code> for <code>VERBOSE</code></p>
-            </div>
-            <div class="card amber">
-              <p class="card-tag">opt out entirely</p>
-              <p><code>remove_printer()</code> reverts to the raw C++ stdout printer: identical appearance, but no Python control</p>
-            </div>
-          </div>
-          <div class="callout">
-            <p>Setting the Python level sets the effective <code>OutputLevel</code> for every C++ tool in the process.</p>
-          </div>
+          <ul style="margin-top: 10px;">
+            <li>Change it later, too: <code>ERROR</code> silences warnings, <code>DEBUG</code> shows everything, <code>5</code> shows <code>VERBOSE</code></li>
+            <li>Opt out entirely: <code>remove_printer()</code> reverts to the raw C++ stdout printer, identical appearance, no Python control</li>
+          </ul>
+          <p class="text-lg">Setting the Python level sets the effective <code>OutputLevel</code> for every C++ tool in the process.</p>
         </div>
         <aside class="notes">
           One real gotcha worth mentioning if it comes up: a live run of this exact script actually
@@ -243,7 +236,7 @@
               <li><code>PyMessagePrinter</code>: <strong>this work</strong></li>
             </ul>
           </div>
-          <p class="text-lg">Nothing bespoke: the bridge is the <strong>fourth implementation</strong> of an extension point built for unit testing.</p>
+          <p class="text-lg">This bridge is the <strong>fourth implementation</strong> of an existing extension point built for unit testing.</p>
         </div>
         <aside class="notes">
           The header for MessagePrinterOverlay is explicit that it's not thread-safe, there is only
@@ -295,9 +288,7 @@
               </div>
             </div>
           </div>
-          <div class="callout cyan" style="margin-top: 14px;">
-            <p>Every <code>ANA_MSG_*</code> macro, tool-internal message, and ASG framework message (ToolStore included) passes through this one call site, so the bridge captures all of it.</p>
-          </div>
+          <p class="text-lg" style="margin-top: 14px;">Every <code>ANA_MSG_*</code> macro, tool-internal message, and ASG framework message (ToolStore included) passes through this one call site, so the bridge captures all of it.</p>
         </div>
         <aside class="notes">
           This is the mental model to carry through the rest of the talk. Every message in the
@@ -345,10 +336,17 @@
               </div>
             </div>
           </div>
-          <table class="simple-table" style="margin-top: 10px;">
+          <table class="simple-table" style="width: auto; margin: 10px auto 0;">
+            <thead>
+              <tr><th>C++ MSG::Level</th><th>Python logging</th></tr>
+            </thead>
             <tbody>
-              <tr><th>C++ MSG::Level</th><td class="mono">VERBOSE</td><td class="mono">DEBUG</td><td class="mono">INFO</td><td class="mono">WARNING</td><td class="mono">ERROR</td><td class="mono">FATAL</td></tr>
-              <tr><th>Python logging</th><td class="mono">5</td><td class="mono">DEBUG</td><td class="mono">INFO</td><td class="mono">WARNING</td><td class="mono">ERROR</td><td class="mono">CRITICAL</td></tr>
+              <tr><td class="mono">VERBOSE</td><td class="mono">5</td></tr>
+              <tr><td class="mono">DEBUG</td><td class="mono">DEBUG</td></tr>
+              <tr><td class="mono">INFO</td><td class="mono">INFO</td></tr>
+              <tr><td class="mono">WARNING</td><td class="mono">WARNING</td></tr>
+              <tr><td class="mono">ERROR</td><td class="mono">ERROR</td></tr>
+              <tr><td class="mono">FATAL</td><td class="mono">CRITICAL</td></tr>
             </tbody>
           </table>
           <p class="footnote">Auto-cleanup via <code>atexit</code> at interpreter shutdown; the <code>Py_IsInitialized</code> guard protects against C++ calling into a torn-down interpreter.</p>
@@ -392,7 +390,7 @@
               </div>
             </div>
           </div>
-          <p class="text-xl" style="margin-top: 8px;">Any object with <code>.level</code> and <code>.handle()</code> works: no new C++, no Athena changes, not even a subclass.</p>
+          <p class="text-xl" style="margin-top: 8px;">Any Python object with <code>.level</code> and <code>.handle()</code> works.</p>
         </div>
         <aside class="notes">
           The one fixed callback on the C++ side turns each message into a normal LogRecord, and
@@ -608,12 +606,9 @@
           </div>
           <p class="text-lg" style="margin-top: 8px;"><code>IMessagePrinter</code> and the overlay only exist under <code>XAOD_STANDALONE</code> in AsgMessaging:</p>
           <ul class="text-lg" style="margin-top: 0;">
-            <li>In Athena builds, <code>set_python_printer</code> exists but raises a clear <code>RuntimeError</code> at call time</li>
-            <li><code>install_printer</code> catches the <code>RuntimeError</code> and degrades gracefully: the <code>"atlas"</code> logger still exists, it just doesn't receive C++ output</li>
+            <li>In Athena: <code>set_python_printer</code> exists but raises <code>RuntimeError</code> when called</li>
+            <li><code>install_printer</code> degrades gracefully: the <code>"atlas"</code> logger still exists but receives no C++ output</li>
           </ul>
-          <div class="callout amber">
-            <p>By construction, not an oversight.</p>
-          </div>
         </div>
         <aside class="notes">
           This is worth stating plainly rather than glossing over: this only works in
@@ -636,12 +631,30 @@
               <li style="margin-bottom: 16px;">On by default the moment you <code>import ColumnarToolWrapperPython</code></li>
               <li>Standalone/AnalysisBase only, and it fails loudly rather than silently elsewhere</li>
             </ul>
-            <p class="text-2xl" style="margin-top: 14px;">Import the package, call<br><code>logging.getLogger("atlas").setLevel(...)</code>,<br>and it <span class="accent" style="color: var(--primary-color); font-weight: 600;">just works</span>.</p>
-            <p class="text-muted" style="margin-top: 18px;">backup slides &darr;</p>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 10px; align-items: start;">
+              <div class="codebox">
+                <div class="codebox-bar"><p>try it <span class="tag-py">Python</span></p></div>
+                <div class="codebox-body">
+                  <p><span class="kw">import</span> ColumnarToolWrapperPython</p>
+                  <p>logging.getLogger(<span class="str">"atlas"</span>).setLevel(logging.WARNING)</p>
+                </div>
+              </div>
+              <div class="card amber">
+                <p class="card-tag">future idea: per-tool child loggers</p>
+                <p>Register each tool under <code>atlas.ToolSvc.sfA</code> so hierarchical <code>setLevel</code> just works. Today there is only the one <code>"atlas"</code> logger: the tool name is data (<code>record.tool</code>), so per-tool filtering needs a <code>logging.Filter</code>, and <code>getLogger("atlas.ToolSvc.sfA")</code> is a silent no-op.</p>
+              </div>
+            </div>
+            <p class="text-muted" style="margin-top: 10px;">backup slides &darr;</p>
           </div>
           <aside class="notes">
             Thank you all. Happy to take questions now, and I've got backup slides on the full level
             map and the lifecycle/safety details if anyone wants to go deeper on either.
+            On the future idea, verified live: after constructing tools, logging.Logger.manager.loggerDict
+            contains only 'atlas', no per-tool children, so getLogger("atlas.ToolSvc.sfA").setLevel(...)
+            silently does nothing. Per-tool suppression works today with a logging.Filter checking
+            record.tool, e.g. a SuppressToolFilter whose filter() returns False when record.tool is in a
+            given set; with that installed, sfA's messages are fully suppressed while sfB's still print.
+            Registering child loggers per tool would make the "obvious" hierarchical approach work.
           </aside>
         </section>
         <section id="backup-levels">
