@@ -25,7 +25,7 @@ The talk covers how the bridge works, the logging levels, routing options (conso
 - **Speaker notes:** press **`S`** in the browser for speaker view. Every slide
   has notes, including the topic flow and transition reminders.
 - **Backup slides:** press the down arrow on the final slide (full C++→Python
-  level map; lifecycle and safety details).
+  level map; lifecycle and safety details; per-tool filtering).
 
 ## Edit it
 

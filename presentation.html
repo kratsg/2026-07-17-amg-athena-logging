@@ -707,6 +707,52 @@
             here.
           </aside>
         </section>
+        <section id="backup-pertool">
+          <h2>Backup: per-tool filtering today</h2>
+          <div class="content">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px;">
+              <div class="codebox">
+                <div class="codebox-bar"><p>what looks right, but is a silent no-op <span class="tag-py">Python</span></p></div>
+                <div class="codebox-body">
+                  <p><span class="kw">from</span> ColumnarToolWrapperPython <span class="kw">import</span> atlascp</p>
+                  <p>atlascp.MuonEfficiencyScaleFactors(<span class="str">"sfA"</span>)</p>
+                  <p>atlascp.MuonEfficiencyScaleFactors(<span class="str">"sfB"</span>)</p>
+                  <p></p>
+                  <p>sorted(logging.Logger.manager.loggerDict)</p>
+                  <p><span class="cmt"># -&gt; ['atlas']   (no per-tool children)</span></p>
+                  <p></p>
+                  <p>logging.getLogger(<span class="str">"atlas.ToolSvc.sfA"</span>) \</p>
+                  <p>    .setLevel(logging.CRITICAL)  <span class="cmt"># no effect</span></p>
+                  <p><span class="cmt"># sfA's INFO messages still print</span></p>
+                </div>
+              </div>
+              <div class="codebox">
+                <div class="codebox-bar"><p>what works: a Filter on record.tool <span class="tag-py">Python</span></p></div>
+                <div class="codebox-body">
+                  <p><span class="kw">class</span> <span class="type">SuppressToolFilter</span>(logging.Filter):</p>
+                  <p>    <span class="kw">def</span> <span class="fn">__init__</span>(<span class="kw">self</span>, tool_names):</p>
+                  <p>        <span class="kw">super</span>().__init__()</p>
+                  <p>        <span class="kw">self</span>.tool_names = set(tool_names)</p>
+                  <p>    <span class="kw">def</span> <span class="fn">filter</span>(<span class="kw">self</span>, record):</p>
+                  <p>        <span class="kw">return</span> getattr(record, <span class="str">"tool"</span>, <span class="kw">None</span>) \</p>
+                  <p>            <span class="kw">not in</span> <span class="kw">self</span>.tool_names</p>
+                  <p></p>
+                  <p>logging.getLogger(<span class="str">"atlas"</span>).addFilter(</p>
+                  <p>    SuppressToolFilter({<span class="str">"ToolSvc.sfA"</span>}))</p>
+                </div>
+              </div>
+            </div>
+            <p class="text-lg">The tool name rides on every record as <code>record.tool</code>, not in a logger name. Verified live: with the filter installed, sfA's messages are fully suppressed while sfB's still print.</p>
+          </div>
+          <aside class="notes">
+            This backs the future-idea card on the takeaway slide. The hierarchical getLogger call on
+            the left looks completely plausible and fails silently, because that logger is never
+            consulted: every C++ message goes through the one "atlas" logger and carries the tool name
+            only as extra data. The filter on the right is the supported per-tool mechanism today. If
+            the bridge ever registered child loggers per tool, the left-hand approach would start
+            working the way Python users expect.
+          </aside>
+        </section>
       </section>
 
     </div>

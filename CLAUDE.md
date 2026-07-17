@@ -47,7 +47,8 @@ Gaudi's IMessageSvc instead.
 - **reveal 5.1** from CDN, Notes plugin only, `slideNumber: 'c/t'`,
   fixed 1280×720, `transition: 'fade'`. No Chart.js.
 - **Vertical stack:** the final horizontal position is a stack — `#close` on
-  top, backups (`#backup-levels`, `#backup-lifecycle`) below via down-arrow.
+  top, backups (`#backup-levels`, `#backup-lifecycle`, `#backup-pertool`)
+  below via down-arrow.
   `.reveal .slides section.stack { padding: 0 }` is load-bearing: without it,
   nested slides double-pad and clip off-canvas.
 - **Build stamp:** fixed bottom-left `id="buildstamp"` reads `dev` locally;
