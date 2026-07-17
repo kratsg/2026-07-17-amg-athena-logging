@@ -1,0 +1,18 @@
+# local reference material (not part of this talk)
+2026-07-09-rucio-mcp/
+.agents/
+
+# pixi environments
+.pixi/
+
+# node dependencies (decktape/puppeteer for the verify loop)
+node_modules/
+
+# build artifacts
+screenshots/
+output.pdf
+slides.pdf
+_site/
+
+# OS / editor
+.DS_Store
